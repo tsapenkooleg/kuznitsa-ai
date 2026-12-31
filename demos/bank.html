@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Сверка банковских показателей · Демо</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#142e37;--muted:#536871;--border:#dce5e6;--green:#00694f;--mint:#d6f6e7;--blue:#195792;--ice:#e8f3ff;--amber:#874300;--gold:#ffedd3}
+body{margin:0;background:#f2f5f4;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1232px;margin:auto;padding:0 26px}
+header{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-top:22px;font-size:13px}
+.brand{font-weight:730;display:flex;align-items:center;gap:10px}
+.brand svg{width:31px;height:31px}
+.caption{color:var(--muted)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 0 22px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,3.3vw,40px);letter-spacing:-.043em;line-height:1.1}
+.top p{margin-top:9px;color:var(--muted)}
+button,select{font:inherit;cursor:pointer;transition:background-color .2s,color .2s}
+button{color:inherit;border:0;background:none}
+button:focus-visible,select:focus-visible{outline:3px solid #096cae;outline-offset:2px;position:relative;z-index:2}
+#act{font-size:15px;background:var(--green);color:white;font-weight:650;white-space:nowrap;min-height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 19px}
+#act:hover{background:#00503c}
+#act.reset{background:#23404a}
+#act svg{width:19px;height:19px}
+.sheet{background:white;border:1px solid var(--border);border-radius:18px;box-shadow:0 8px 26px #1b414905;overflow:hidden}
+.tools{display:flex;align-items:center;gap:8px;padding:12px 18px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.tools button{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:8px;font-size:13px;font-weight:540}
+.tools button strong{font-size:15px}
+.tools button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.keep{color:#304955;background:#eff3f4}
+.todo{background:var(--ice);color:var(--blue)}
+.added{background:var(--mint);color:var(--green)}
+.missing{color:var(--muted);background:repeating-linear-gradient(130deg,#fafbfb 0 5px,#eef2f2 5px 7px)}
+.diff{background:var(--gold);color:var(--amber)}
+.help{margin-left:auto;color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 302px}
+.grid{padding:0 14px 12px;min-width:0}
+table{border-spacing:0 4px;width:100%;table-layout:fixed;font-size:14px}
+th{font-weight:540;text-align:left}
+tr th:first-child{width:35%;padding-left:10px}
+thead th{color:var(--muted);font-size:12px;padding:12px 0 10px;text-align:center;border-bottom:1px solid var(--border)}
+thead th:first-child{text-align:left}
+.group th{color:#4c6770;text-transform:uppercase;letter-spacing:.095em;font-size:10px;font-weight:750;padding:9px 10px 1px}
+td{padding:0 2px;text-align:center}
+.cell{border-radius:6px;display:block;width:100%;min-height:34px;padding:5px 0;font-size:14px;line-height:1.15;white-space:nowrap}
+.cell.keep{background:#f7f9f9}
+.cell.diff,.cell.added{font-weight:670}
+.cell.todo{font-size:18px}
+.cell:hover{box-shadow:inset 0 0 0 1px currentColor}
+.cell[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+.unit{color:var(--muted);font-size:12px;white-space:nowrap}
+.panel{padding:21px;background:#f8fbfa;border-left:1px solid var(--border)}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+h2{font-size:22px;line-height:1.22;margin:13px 0 5px;letter-spacing:-.022em}
+#period{color:var(--muted);font-size:14px}
+.values{margin:19px 0 16px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:11px 0;border-top:1px solid var(--border);font-size:14px}
+.row:last-child{border-bottom:1px solid var(--border)}
+.row span{color:var(--muted)}
+.row b{font-size:17px}
+#result{font-size:14px;border-radius:10px;padding:12px 13px}
+#reason{font-size:13px;line-height:1.6;margin-top:16px;color:var(--muted)}
+.footer{display:flex;align-items:flex-start;gap:11px;padding:16px 19px;border-top:1px solid var(--border);font-size:13px;line-height:1.55}
+.footer svg{width:17px;height:17px;flex-shrink:0;margin-top:1px;color:var(--muted)}
+#notice{font-size:14px;color:var(--green);font-weight:600;margin-bottom:13px}
+#notice:empty{display:none}
+.notes{padding:16px 1px 26px;color:var(--muted);font-size:12px}
+.mobile{display:none}
+@media(max-width:1080px){
+ .layout{grid-template-columns:minmax(0,1fr) 255px}.panel{padding:17px}
+ .grid{padding:0 7px 8px}.cell,table{font-size:13px}td{padding:0 1px}.help{display:none}
+}
+@media(max-width:950px){
+ .layout{display:flex;flex-direction:column}
+ .panel{border-left:0;border-top:1px solid var(--border)}
+ .values{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}
+ .row{flex-wrap:wrap;padding:6px 0}.row:last-child{border-bottom:0}
+ #reason{margin-top:8px}h2{font-size:19px;margin-top:10px}
+ header,main{padding-left:15px;padding-right:15px}
+ .top{flex-wrap:wrap;gap:14px;padding:22px 0 15px}.top p{font-size:14px}
+ .tools{padding:10px;gap:6px}.tools button{font-size:12px}
+}
+@media(max-width:700px){
+ header{padding-top:14px;font-size:12px}.brand{gap:6px}.caption{max-width:130px;text-align:right}
+ #act{width:100%}.sheet{border-radius:14px}
+ .tools{display:grid;grid-template-columns:1fr 1fr}
+ .tools button{gap:6px;padding:6px;font-size:12px;justify-content:center}
+ .mobile{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 4px;font-size:13px}
+ select{width:112px;font-size:16px;background:white;border:1px solid var(--border);border-radius:8px;color:var(--ink);padding:6px}
+ table,thead,tbody,tr.group{display:block}
+ tr{display:grid;grid-template-columns:65% 35%;align-items:center;margin:4px 0}
+ tr th:first-child{width:auto;padding-left:5px}
+ thead tr{margin:0}
+ .group th{display:block}
+ tbody th{padding-right:5px}.cell{min-height:37px}
+ .layout [data-off]{display:none}
+ .row{flex-direction:column;gap:2px;font-size:12px}
+ .row b{font-size:16px}.panel,.footer{padding:14px}
+ .footer{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){button,select{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#00694f"/><path d="M7.5 9h17m-17 6h7m-7 6H12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="m16 20 3 3 6-8" fill="none" stroke="#a6f6c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Сверка данных</div>
+ <span class="caption">Демо · Вымышленные данные</span>
+</header>
+<main>
+ <div class="top">
+  <div><h1>Банковские показатели</h1><p>Один банк, 10 показателей. Заполняем только пустые ячейки.</p></div>
+  <button id="act" type="button"></button>
+ </div>
+ <p id="notice" role="status"></p>
+ <section class="sheet" aria-label="Демонстрационная сверка">
+  <div class="tools" id="legend"></div>
+  <div class="layout">
+   <div class="grid">
+    <label class="mobile">Показать срез на 1 октября<select id="year" aria-label="Год среза"></select></label>
+    <table aria-label="Матрица банковских показателей на 1 октября каждого года">
+     <thead id="head"></thead><tbody id="body"></tbody>
+    </table>
+   </div>
+   <aside id="info" class="panel" aria-live="polite">
+    <div class="label">Проверка ячейки</div>
+    <h2 id="indicator"></h2><p id="period"></p>
+    <div class="values">
+     <div class="row"><span>Было</span><b id="before"></b></div>
+     <div class="row"><span>Источник</span><b id="source"></b></div>
+     <div class="row"><span id="afterLabel">Станет</span><b id="after"></b></div>
+    </div>
+    <div id="result"></div>
+    <p id="reason"></p>
+   </aside>
+  </div>
+  <div class="footer">
+   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5m0-9v2"/></svg>
+   <p><b>Почему 2022 год пустой?</b> По сообщению Банки.ру, рейтинг не обновлялся с 01.03.2022 по 01.05.2023 включительно. В примере выбрана дата 1 октября. За 2022 год пропуски оставлены без подстановки нулей.</p>
+  </div>
+ </section>
+ <p class="notes">Учебный пример. Все суммы в млн ₽, коэффициенты в %. Данные встроены в файл. Нет подключения к Банки.ру, чтения или записи файлов Excel.</p>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const years=[2021,2022,2023,2024,2025,2026];
+const blocks={0:'Основные показатели',5:'Баланс',8:'Обязательные нормативы'};
+// В этой учебной выборке null означает отсутствие наблюдения, а 0 — число.
+const fields=[
+ ['Активы нетто',[12840,null,14270,16030,18290,20950],[3,5]],
+ ['Капитал (форма 123)',[1580,null,1630,1830,2000,2240],[4]],
+ ['Чистая прибыль',[126,null,0,147,186,202],[5]],
+ ['ROA',[1.02,null,0,0.97,1.08,1.03],[2,4]],
+ ['ROE',[8.32,null,0,8.5,9.71,9.53],[3]],
+ ['Вклады физлиц',[5760,null,6120,6680,7950,8180],[0,5]],
+ ['Средства организаций',[3930,null,4420,4730,5050,6110],[2]],
+ ['Ценные бумаги',[1940,null,2130,2240,2380,2900],[0,3]],
+ ['Н1.0 · Достаточность капитала',[13.72,null,13.14,13.87,14.23,14.7],[5]],
+ ['Н3 · Текущая ликвидность',[93.45,null,95.11,99.21,105.4,111.14],[4]]
+];
+const percent=i=>[3,4,8,9].includes(i);
+const amount=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+const ratio=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=(v,i)=>v===null?'—':(percent(i)?ratio:amount).format(v);
+const rows=fields.map(([name,source,gaps],i)=>source.map((value,j)=>{
+ const original=i===5&&j===4?7900:gaps.includes(j)?null:value;
+ const status=original===null?(value===null?'missing':'todo'):(original===value?'keep':'diff');
+ return {i,j,name,value,original,status};
+}));
+const cells=rows.flat();
+let filled=false,active=rows[0][5],year=5;
+const count=k=>cells.filter(c=>c.status===k).length;
+const labels={keep:'Совпадают',todo:'К заполнению',added:'Заполнено',missing:'Нет данных',diff:'Расхождение'};
+const kind=c=>filled&&c.status==='todo'?'added':c.status;
+const mark=c=>c.original!==null?c.original:c.value;
+const narrow=matchMedia('(max-width: 700px)');
+function show(c,scroll=false){
+ active=c;year=c.j;el('year').value=year;
+ document.querySelectorAll('[data-col]').forEach(t=>t.toggleAttribute('data-off',Number(t.dataset.col)!==year));
+ document.querySelectorAll('.cell').forEach(b=>b.setAttribute('aria-pressed',String(b.id==='c'+c.i+'-'+year)));
+ const k=kind(c);
+ el('indicator').textContent=c.name;
+ el('period').textContent='01.10.'+years[year]+' · '+(percent(c.i)?'%':'млн ₽');
+ el('before').textContent=c.original===null?'Пусто':fmt(c.original,c.i);
+ el('source').textContent=c.value===null?'Нет данных':fmt(c.value,c.i);
+ el('afterLabel').textContent=filled?'Стало':'Станет';
+ el('after').textContent=mark(c)===null?'Пусто':fmt(mark(c),c.i);
+ el('result').className=k;
+ el('result').textContent={
+  keep:'Уже заполнено. Без изменений.',todo:'Значение можно добавить.',added:'Пропуск заполнен.',missing:'Оставляем ячейку пустой.',diff:'Расхождение. Оставляем исходное число.'
+ }[k];
+ el('reason').textContent={
+  keep:c.original===0?'Ноль уже указан. Это число, а не пропуск.':'Значение в таблице совпадает с источником.',
+  todo:c.value===0?'В источнике указан ноль. Запишем именно его.':'Нажмите кнопку заполнения. Суммы и проценты попадут только в пустые ячейки.',
+  added:c.value===0?'Ноль взят из источника, а не подставлен вместо отсутствующего значения.':'В исходной таблице значения не было. Добавлено число из учебного источника.',
+  missing:'В учебном источнике нет значения на эту дату. Не переносим число из соседнего года.',
+  diff:'Нужна ручная сверка даты и единиц измерения. Разница: '+fmt(Math.abs(c.original-c.value),c.i)+' млн ₽.'
+ }[k];
+ if(scroll && narrow.matches)el('info').scrollIntoView({block:'nearest'});
+}
+function render(){
+ const n=count('todo');
+ el('act').innerHTML=filled?'↶ &nbsp;Вернуть исходные данные':'Заполнить '+n+' пропусков <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ el('act').classList.toggle('reset',filled);
+ el('legend').innerHTML=['keep','todo','missing','diff'].map(k=>{
+  const cl=k==='todo'&&filled?'added':k;
+  return '<button type="button" class="'+cl+'" data-find="'+k+'">'+labels[cl]+' <strong>'+count(k)+'</strong></button>';
+ }).join('')+'<span class="help">Выберите ячейку или статус</span>';
+ el('head').innerHTML='<tr><th scope="col">На 1 октября</th>'+years.map((y,j)=>'<th scope="col" data-col="'+j+'">'+y+'</th>').join('')+'</tr>';
+ el('body').innerHTML=rows.map((row,i)=>{
+  const label=row[0].name;
+  return (blocks[i]?'<tr class="group"><th colspan="7">'+blocks[i]+'</th></tr>':'')+'<tr><th scope="row">'+label+' <span class="unit">'+(percent(i)?'%':'млн ₽')+'</span></th>'+row.map(c=>{
+   const k=kind(c),num=fmt(filled?mark(c):c.original,i);
+   const value=k==='todo'?'+':num;
+   return '<td data-col="'+c.j+'"><button type="button" class="cell '+k+'" id="c'+i+'-'+c.j+'" data-index="'+(i*6+c.j)+'" aria-label="'+label+', '+years[c.j]+', '+labels[k]+', '+(num==='—'?'пусто':num)+'">'+value+'</button></td>';
+  }).join('')+'</tr>';
+ }).join('');
+ show(active);
+}
+el('year').innerHTML=years.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('');
+el('year').onchange=e=>show(rows[active.i][Number(e.target.value)]);
+el('body').onclick=e=>{const b=e.target.closest('.cell');if(b)show(cells[Number(b.dataset.index)],true)};
+el('legend').onclick=e=>{
+ const b=e.target.closest('[data-find]');if(!b)return;
+ const subset=cells.filter(c=>c.status===b.dataset.find);
+ const i=subset.indexOf(active);
+ show(subset[(i+1)%subset.length],true);
+};
+el('act').onclick=()=>{
+ filled=!filled;
+ if(!filled)active=rows[0][5];
+ el('notice').textContent=filled?'Добавлено: '+count('todo')+'. Сохранено исходных значений: '+(count('keep')+count('diff'))+'. На сверку: '+count('diff')+'. Без данных: '+count('missing')+'.':'';
+ render();
+};
+render();
+</script>
+</body>
+</html>

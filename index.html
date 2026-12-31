@@ -521,6 +521,7 @@ main>section{position:relative;height:137svh}
   
   
   
+<link rel="stylesheet" href="assets/portfolio.css">
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -613,20 +614,17 @@ main>section{position:relative;height:137svh}
   </section>
 
   <section id="projects" aria-labelledby="projects-title">
-    <div class="shot">
-      <div class="textpane">
-      <div class="copy showcase">
-        <div class="kicker">Лаборатория</div>
-        <h2 id="projects-title">Мои <em>проекты</em></h2>
-      </div>
-      <div class="projects" aria-label="Открыть проект">
+<div class="shot"><div class="textpane">
+      <div class="projects" hidden aria-label="Открыть проект">
         <button data-project="jarvis"><span>JARVIS</span><small>Личный ассистент</small><svg class="i"><use href="#i-out"/></svg></button>
         <button data-project="music"><span>Extreme Jazz<br> AI Studio</span><small>Обработка вокала</small><svg class="i"><use href="#i-out"/></svg></button>
         <button data-project="room"><span>AI Negotiation<br> Room</span><small>Прототип</small><svg class="i"><use href="#i-out"/></svg></button>
       </div>
-      <div class="lab-test"><button class="textlink" data-pop="demo"><svg class="i"><use href="#i-play"/></svg>Демо обработки заявки</button></div>
-      </div>
-    </div>
+<div class="kf-shelf">
+<header class="kf-shelfhead"><div><p class="kf-kicker">ЛАБОРАТОРИЯ • ПОРТФОЛИО</p><h2 id="projects-title">Мои <em>проекты</em></h2></div><a class="kf-seeall" href="cases/">Все кейсы и квалификация</a></header>
+<div class="kf-grid"><a class="kf-card" href="cases/voice-studio/" aria-label="Открыть кейс: Voice Studio"><div class="kf-media"><img data-src="assets/voice-studio-thumb.webp" width="560" height="320" alt="" loading="lazy" decoding="async"><span class="kf-status">Готовый продукт</span></div><div class="kf-info"><h3>Voice Studio</h3><p>Производство радиороликов</p></div></a><a class="kf-card" href="cases/vash-vecher/" aria-label="Открыть кейс: Ваш вечер"><div class="kf-media"><img data-src="assets/vash-vecher-thumb.webp" width="560" height="320" alt="" loading="lazy" decoding="async"><span class="kf-status">Публичное демо</span></div><div class="kf-info"><h3>Ваш вечер</h3><p>Автоматизация продаж банкетов</p></div></a><a class="kf-card" href="cases/dandasana/" aria-label="Открыть кейс: ДандАсана"><div class="kf-media"><img data-src="assets/dandasana-thumb.webp" width="560" height="320" alt="" loading="lazy" decoding="async"><span class="kf-status">В процессе доработки</span></div><div class="kf-info"><h3>ДандАсана</h3><p>Иммерсивный сайт студии йоги</p></div></a><a class="kf-card" href="cases/jarvis/" aria-label="Открыть кейс: JARVIS"><div class="kf-media"><img data-src="assets/jarvis-thumb.webp" width="560" height="320" alt="" loading="lazy" decoding="async"><span class="kf-status">Функциональный прототип</span></div><div class="kf-info"><h3>JARVIS</h3><p>Управление ИИ-агентами</p></div></a><a class="kf-card" href="cases/immersive-web-3d/" aria-label="Открыть кейс: Immersive Web 3D"><div class="kf-media"><img data-src="assets/immersive-web-3d-thumb.webp" width="560" height="320" alt="" loading="lazy" decoding="async"><span class="kf-status">Инженерный прототип</span></div><div class="kf-info"><h3>Immersive Web 3D</h3><p>Интерактивные 3D-сцены</p></div></a><a class="kf-card" href="cases/extreme-jazz/" aria-label="Открыть кейс: Extreme Jazz"><div class="kf-media"><img data-src="assets/extreme-jazz-thumb.webp" width="560" height="320" alt="" loading="lazy" decoding="async"><span class="kf-status">Действующий проект</span></div><div class="kf-info"><h3>Extreme Jazz</h3><p>Контент и публикации</p></div></a><a class="kf-card" href="cases/oleg-tsapenko/" aria-label="Открыть кейс: Oleg Tsapenko"><div class="kf-media"><img data-src="assets/oleg-tsapenko-thumb.webp" width="560" height="320" alt="" loading="lazy" decoding="async"><span class="kf-status">Действующий сайт</span></div><div class="kf-info"><h3>Oleg Tsapenko</h3><p>Персональный бренд и SEO</p></div></a><a class="kf-card" href="cases/smart-business-tools/" aria-label="Открыть кейс: Smart Business Tools"><div class="kf-media"><img data-src="assets/smart-business-tools-thumb.webp" width="560" height="320" alt="" loading="lazy" decoding="async"><span class="kf-status">Функциональные демо</span></div><div class="kf-info"><h3>Smart Business Tools</h3><p>Таблицы и заявки</p></div></a></div>
+<div class="kf-bottom"><a href="cases/#qualification">Сертификат SMM Academy</a><button data-pop="demo">Демо обработки заявки</button></div>
+</div></div></div>
   </section>
 
   <section id="contact" aria-labelledby="contact-title">
@@ -1487,6 +1485,14 @@ syncFlow();
 flowMode.addEventListener('change',()=>syncFlow(true));
 })();
 
+</script>
+<script>
+(function(){const p=document.getElementById('projects');if(!p)return;const images=[...p.querySelectorAll('img[data-src]')];
+function load(){for(const im of images)if(im.dataset.src){im.src=im.dataset.src;delete im.dataset.src} try{obs.disconnect();mut.disconnect()}catch{}}
+const mut=new MutationObserver(()=>{if(p.classList.contains('active'))load()});mut.observe(p,{attributes:true,attributeFilter:['class']});
+const obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&matchMedia('(max-width:920px),(hover:none) and (pointer:coarse)').matches)load()},{rootMargin:'150px 0px'});obs.observe(p);
+if(location.hash==='#projects'||p.classList.contains('active'))load();
+})();
 </script>
 </body>
 </html>
